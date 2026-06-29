@@ -1,9 +1,0 @@
-# Use this workspace to collaborate
-workspace:
-  id: 17a7013c-baac-453f-8dd4-e7b703905c6a
-
-# All resources in the `postman/` folder are automatically registered in Local View.
-# Point to additional files outside the `postman/` folder to register them individually. Example:
-#localResources:
-#  collections:
-#    - ../tests/E2E Test Collection/

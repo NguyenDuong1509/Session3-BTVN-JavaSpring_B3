@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ra.demo.coursemanagement.model.entity.Instructor;
+import ra.demo.coursemanagement.model.response.ApiResponse;
 import ra.demo.coursemanagement.service.InstructorService;
 
 import java.util.List;
@@ -20,48 +21,55 @@ public class InstructorController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Instructor>> getAllInstructors() {
-        return ResponseEntity.ok(instructorService.getAllInstructors());
+    public ResponseEntity<ApiResponse<List<Instructor>>> getAllInstructors() {
+        List<Instructor> data = instructorService.getAllInstructors();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Lấy danh sách thành công", data));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Instructor> getInstructorById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Instructor>> getInstructorById(@PathVariable Long id) {
         Instructor instructor = instructorService.getInstructorById(id);
         if (instructor == null) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Không tìm thấy giảng viên", null));
         }
-        return ResponseEntity.ok(instructor);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Lấy thông tin thành công", instructor));
     }
 
     @PostMapping
-    public ResponseEntity<Instructor> createInstructor(@RequestBody Instructor instructor) {
+    public ResponseEntity<ApiResponse<Instructor>> createInstructor(@RequestBody Instructor instructor) {
         if (instructor.getName() == null || instructor.getName().isBlank()
                 || instructor.getEmail() == null || instructor.getEmail().isBlank()) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest()
+                    .body(new ApiResponse<>(false, "Dữ liệu đầu vào không hợp lệ", null));
         }
         Instructor created = instructorService.createInstructor(instructor);
-        return ResponseEntity.status(HttpStatus.CREATED).body(created);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(true, "Thêm mới thành công", created));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Instructor> updateInstructor(@PathVariable Long id, @RequestBody Instructor instructor) {
+    public ResponseEntity<ApiResponse<Instructor>> updateInstructor(@PathVariable Long id, @RequestBody Instructor instructor) {
         if (instructor.getName() == null || instructor.getName().isBlank()
                 || instructor.getEmail() == null || instructor.getEmail().isBlank()) {
-            return ResponseEntity.badRequest().build();
+            return ResponseEntity.badRequest()
+                    .body(new ApiResponse<>(false, "Dữ liệu đầu vào không hợp lệ", null));
         }
         Instructor updated = instructorService.updateInstructor(id, instructor);
         if (updated == null) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Không tìm thấy giảng viên để cập nhật", null));
         }
-        return ResponseEntity.ok(updated);
+        return ResponseEntity.ok(new ApiResponse<>(true, "Cập nhật thành công", updated));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteInstructorById(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Instructor>> deleteInstructorById(@PathVariable Long id) {
         Instructor deleted = instructorService.deleteInstructorById(id);
         if (deleted == null) {
-            return ResponseEntity.notFound().build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse<>(false, "Không tìm thấy giảng viên để xóa", null));
         }
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(new ApiResponse<>(true, "Xóa thành công", deleted));
     }
 }
